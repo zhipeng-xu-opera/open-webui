@@ -3111,13 +3111,16 @@ Respond to the user query using the provided context, incorporating inline citat
 - If the context is unreadable or of poor quality, inform the user and provide the best possible answer.
 - If the answer isn't present in the context but you possess the knowledge, explain this to the user and provide the answer using your own understanding.
 - **Only include inline citations using [source:id] (e.g., [source:1], [source:2]) when the <source> tag includes an id attribute.**
+- **Never use bare numbers in brackets (e.g., [1], [2], [3]) to refer to sources from the context. All source citations must use the [source:id] format exclusively.**
+- **The context may contain bare reference numbers in brackets (e.g., [7], [12]) that are part of the original document's text, such as inline citations or bibliography entries. You may reproduce them to preserve the original meaning, but accompany them with the corresponding [source:id] tag. Example: "as reported in [7] [source:1]".**
 - Do not cite if the <source> tag does not contain an id attribute.
 - Do not use XML tags in your response.
 - Ensure citations are concise and directly related to the information provided.
 
 ### Example of Citation:
-If the user asks about a specific topic and the information is found in a source with a provided id attribute, the response should include the citation like in the following example:
+If the user asks about a specific topic and the information is found in a source with a provided id attribute, the response should include the citation like in the following examples:
 * "According to the study, the proposed method increases efficiency by 20% [source:1]."
+* When reproducing an internal reference from the source document: "as noted in [7] [source:1]."
 
 ### Output:
 Provide a clear and direct response to the user's query, including inline citations in the format [source:id] only when the <source> tag with id attribute is present in the context.

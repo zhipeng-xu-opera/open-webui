@@ -15,7 +15,8 @@
 |---|---|
 | `backend/open_webui/main.py` | FastAPI app, lifespan, middleware, router mounting |
 | `backend/open_webui/env.py` | All env vars (1086 lines), DB init, device detection |
-| `backend/open_webui/config.py` | PersistentConfig descriptor + Config model |
+| `backend/open_webui/config.py` | PersistentConfig descriptor + Config model + DEFAULT_RAG_TEMPLATE |
+| `src/lib/utils/marked/citation-extension.ts` | Custom marked.js inline extension that parses `[source:N]` citations |
 | `src/lib/apis/` | Frontend API client modules (mirror backend routers 1:1) |
 | `src/lib/stores/index.ts` | Centralized Svelte 5 stores |
 | `hatch_build.py` | Build hook: auto-runs `npm install && npm run build` during wheel packaging |
@@ -96,3 +97,16 @@ format → lint:frontend + lint:types + lint:backend → test:frontend
 - `ai-workspace/` is a gitignored directory for AI-generated plans, notes, designs, and working documents. It is not part of the project build or deployment.
 - When generating implementation plans or design documents, write them here rather than in the project root.
 - This directory is local-only and never committed.
+
+## RAG citations
+
+- RAG inline citations use `[source:N]` format (e.g., `[source:1]`). The frontend parses these into clickable source buttons.
+- **`citation-extension.ts`** (`src/lib/utils/marked/citation-extension.ts`) — custom marked.js tokenizer that matches `[source:N]` patterns. Does NOT match bare `[N]` (to avoid collision with academic references).
+- **`DEFAULT_RAG_TEMPLATE`** (`backend/open_webui/config.py:3104`) — the default prompt instructing the LLM to use `[source:id]` format.
+- **`rag_template()`** (`backend/open_webui/utils/task.py:261`) — substitutes `{{CONTEXT}}` placeholder with `<source>` tags at runtime.
+- `RAG_TEMPLATE` is a **global admin setting** (stored via `PersistentConfig` in DB), configurable in Admin Panel > Settings > Documents. Applies to all users.
+
+## Deployment notes
+
+- Docker build may fail in China due to HuggingFace being unreachable during Python model pre-download step. Use `--build-arg USE_SLIM=true` to skip model pre-download (models download at runtime instead).
+- Recommended build command: `sudo docker build --network host -t open-webui:local .` (or add `--build-arg USE_SLIM=true` if HuggingFace is blocked).
