@@ -4,19 +4,19 @@ export function citationExtension() {
 		level: 'inline' as const,
 
 		start(src: string) {
-			// Trigger on any [number] or [number#suffix]
-			// We check for a digit immediately after [ to avoid matching arbitrary links
-			return src.search(/\[\d/);
+			// Trigger on any [source:number] or [source:number#suffix]
+			return src.search(/\[source:\d/);
 		},
 
 		tokenizer(src: string) {
 			// Avoid matching footnotes
 			if (/^\[\^/.test(src)) return;
 
-			// Match ONE OR MORE adjacent [1], [1,2], or [1#foo] blocks
-			// Example matched: "[1][2,3][4#bar]"
-			// We allow: digits, commas, spaces, and # followed by non-control chars (excluding ] and ,)
-			const rule = /^(\[(?:\d+(?:#[^,\]\s]+)?(?:,\s*\d+(?:#[^,\]\s]+)?)*)\])+/;
+			// Match ONE OR MORE adjacent [source:1], [source:1,2], or [source:1#foo] blocks
+			// Example matched: "[source:1][source:2,3][source:4#bar]"
+			// We allow: source: prefix per block, digits, commas, spaces, and # followed by non-control chars
+			const rule =
+				/^(\[(?:source:)\d+(?:#[^,\]\s]+)?(?:,\s*(?:source:)?\d+(?:#[^,\]\s]+)?)*\])+/;
 			const match = rule.exec(src);
 			if (!match) return;
 
@@ -29,18 +29,18 @@ export function citationExtension() {
 			let m: RegExpExecArray | null;
 
 			while ((m = groupRegex.exec(raw))) {
-				// m[1] is the content inside brackets, e.g. "1, 2#foo"
+				// m[1] is the content inside brackets, e.g. "source:1, 2#foo"
 				const parts = m[1].split(',').map((p) => p.trim());
 
 				parts.forEach((part) => {
-					// Check if it starts with digit
-					const match = /^(\d+)(?:#(.+))?$/.exec(part);
+					// Match [source:1], [source:1#foo], or bare [1] inside the group
+					const match = /^(?:source:)?(\d+)(?:#(.+))?$/.exec(part);
 					if (match) {
 						const index = parseInt(match[1], 10);
 						if (!isNaN(index)) {
 							ids.push(index);
-							// Store the full identifier ("1#foo" or "1")
-							citationIdentifiers.push(part);
+							// Store the identifier without the source: prefix (e.g. "1#foo" or "1")
+							citationIdentifiers.push(part.replace(/^source:/, ''));
 						}
 					}
 				});
