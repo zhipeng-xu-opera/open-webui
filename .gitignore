@@ -16,6 +16,8 @@ __pycache__/
 *$py.class
 .nvmrc
 CLAUDE.md
+# AI workspace — plans, notes, and other AI-generated working documents
+ai-workspace/
 # C extensions
 *.so
 
